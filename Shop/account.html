@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account | Ride4Change</title>
+    <link rel="icon" type="image/png" href="../favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="font-body bg-gray-50 min-h-screen">
+    <div class="max-w-md mx-auto py-20 px-6">
+        <div class="bg-white p-8 rounded-2xl shadow-md">
+            <h1 class="font-display text-2xl mb-4">Inloggen / Account</h1>
+            <p class="text-sm text-gray-500 mb-6">Log in om verder te gaan met afrekenen of bekijk je bestellingen.</p>
+
+            <div id="auth-forms" class="space-y-4">
+                <input id="email" type="email" placeholder="E-mailadres" class="w-full px-4 py-3 border rounded-lg">
+                <input id="password" type="password" placeholder="Wachtwoord" class="w-full px-4 py-3 border rounded-lg">
+                <div class="flex gap-2">
+                    <button id="login-btn" class="flex-1 py-3 bg-brand-black text-white rounded-lg">Inloggen</button>
+                    <button id="signup-btn" class="flex-1 py-3 bg-white border rounded-lg">Account aanmaken</button>
+                </div>
+                <div class="text-center text-sm text-gray-500">
+                    <a href="./orders.html" class="text-brand-black font-bold">Bekijk bestellingen</a>
+                </div>
+            </div>
+
+            <div id="user-box" class="hidden">
+                <p class="font-bold" id="user-name"></p>
+                <p class="text-sm text-gray-500" id="user-email"></p>
+                <div class="mt-4 flex gap-2">
+                    <button id="logout-btn" class="flex-1 py-3 bg-white border rounded-lg">Uitloggen</button>
+                    <a href="./checkout.html" id="goto-checkout" class="flex-1 py-3 bg-brand-black text-white rounded-lg text-center inline-block">Verder</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAKIo2qEw1LTWmySo_Nz5K758561Qr1EZA",
+            authDomain: "r4c-leden.firebaseapp.com",
+            projectId: "r4c-leden",
+            storageBucket: "r4c-leden.firebasestorage.app",
+            messagingSenderId: "92499146534",
+            appId: "1:92499146534:web:f5f5d2913c87cdc4bf33e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const emailEl = document.getElementById('email');
+        const passEl = document.getElementById('password');
+        const loginBtn = document.getElementById('login-btn');
+        const signupBtn = document.getElementById('signup-btn');
+        const userBox = document.getElementById('user-box');
+        const authForms = document.getElementById('auth-forms');
+
+        function getReturnUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                return params.get('return') || null;
+            } catch (e) { return null; }
+        }
+
+        loginBtn.addEventListener('click', async () => {
+            try {
+                await signInWithEmailAndPassword(auth, emailEl.value, passEl.value);
+            } catch (e) { alert('Login mislukt: ' + e.message); }
+        });
+
+        signupBtn.addEventListener('click', async () => {
+            try {
+                await createUserWithEmailAndPassword(auth, emailEl.value, passEl.value);
+            } catch (e) { alert('Registratie mislukt: ' + e.message); }
+        });
+
+        document.getElementById('logout-btn')?.addEventListener('click', async () => {
+            await signOut(auth);
+        });
+
+        onAuthStateChanged(auth, (user) => {
+            const returnUrl = getReturnUrl();
+            if (user) {
+                authForms.classList.add('hidden');
+                userBox.classList.remove('hidden');
+                document.getElementById('user-name').innerText = user.displayName || 'Gebruiker';
+                document.getElementById('user-email').innerText = user.email;
+                if (returnUrl) window.location.href = returnUrl;
+            } else {
+                authForms.classList.remove('hidden');
+                userBox.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>

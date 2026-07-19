@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mijn Bestellingen | Ride4Change</title>
+    <link rel="icon" type="image/png" href="../favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="font-body bg-gray-50 min-h-screen">
+    <div class="max-w-4xl mx-auto py-12 px-6">
+        <div class="flex items-center justify-between mb-8">
+            <h1 class="font-display text-2xl">Mijn Bestellingen</h1>
+            <a href="./index.html" class="text-sm text-brand-black font-bold">Terug naar winkel</a>
+        </div>
+
+        <div id="orders-list" class="space-y-4">
+            <!-- Orders komen hier -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const orders = JSON.parse(localStorage.getItem('r4c_orders') || '[]');
+            const container = document.getElementById('orders-list');
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<div class="bg-white p-8 rounded-lg text-center text-gray-500">Je hebt nog geen bestellingen.</div>';
+                return;
+            }
+
+            container.innerHTML = orders.map(order => `
+                <div class="bg-white p-6 rounded-lg shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <div class="text-sm text-gray-500">Bestelcode</div>
+                            <div class="font-bold">${order.orderId}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-gray-500">Datum</div>
+                            <div class="font-bold">${new Date(order.createdAt).toLocaleString()}</div>
+                        </div>
+                    </div>
+
+                    <div class="border-t pt-4 space-y-2">
+                        ${(order.items || []).map(item => `
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <div class="font-medium">${item.naam}</div>
+                                    <div class="text-xs text-gray-500">Maat: ${item.gekozenMaat || 'N/A'}</div>
+                                </div>
+                                <div class="font-bold">€${(parseFloat(item.prijs) * item.aantal).toFixed(2)}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="border-t pt-4 mt-4 flex justify-between items-center">
+                        <div class="text-sm text-gray-500">Totaal</div>
+                        <div class="font-bold">€${(order.totaal || ((order.items||[]).reduce((s,i)=>s+(parseFloat(i.prijs)*i.aantal),0))).toFixed(2)}</div>
+                    </div>
+                </div>
+            `).join('');
+        });
+    </script>
+</body>
+</html>

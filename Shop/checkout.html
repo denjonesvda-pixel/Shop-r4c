@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Afrekenen | Ride4Change Webshop</title>
+    
+    <link rel="icon" type="image/png" href="../favicon.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-red': '#FF4D4D',
+                        'brand-yellow': '#FFCE00',
+                        'brand-green': '#009E49',
+                        'brand-black': '#0a0a0a',
+                        'brand-gray': '#F3F4F6',
+                        'surface': '#FFFFFF'
+                    },
+                    fontFamily: {
+                        'display': ['"Anton"', 'sans-serif'],
+                        'body': ['"Inter"', 'sans-serif']
+                    },
+                    boxShadow: {
+                        'sleek': '0 10px 40px -10px rgba(0,0,0,0.08)',
+                        'sleek-hover': '0 20px 40px -10px rgba(0,0,0,0.12)',
+                        'cart': '-10px 0 30px rgba(0,0,0,0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+    <script src="/config.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+    <script src="https://js.stripe.com/v3/"></script>
+
+    <style>
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+    </style>
+</head>
+<body class="font-body text-brand-black antialiased min-h-screen flex flex-col bg-gray-50 relative overflow-x-hidden">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-brand-black text-white text-[10px] font-bold uppercase tracking-widest py-2 text-center relative z-50">
+        100% van de winst gaat naar KickCancer & Lokale Goede Doelen
+    </div>
+
+    <!-- Navigatiebalk -->
+    <nav class="sticky top-0 z-40 h-20 bg-white/95 backdrop-blur-md border-b border-gray-100 transition-all">
+        <div class="max-w-[1400px] mx-auto w-full px-6 flex justify-between items-center h-full">
+            
+            <a href="./index.html" class="flex items-center gap-3 group">
+                <img src="../R4C ZWART.png" alt="Ride4Change Logo" class="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+            </a>
+            
+            <a href="./index.html" class="text-xs font-bold uppercase tracking-widest text-brand-red hover:text-brand-black transition-colors flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">arrow_back</span> Verder winkelen
+            </a>
+            
+        </div>
+    </nav>
+
+    <!-- Main Checkout -->
+    <main class="flex-grow max-w-6xl mx-auto w-full px-6 py-12 relative z-10">
+        
+        <!-- Stappen Indicator -->
+        <div class="mb-12">
+            <div class="flex items-center justify-center gap-2 md:gap-4 flex-wrap">
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="checkout-step-indicator step-1 w-10 h-10 md:w-12 md:h-12 rounded-full bg-brand-black text-white flex items-center justify-center font-display text-lg font-bold flex-shrink-0">1</div>
+                    <span class="text-xs md:text-sm font-bold uppercase tracking-widest text-gray-600 hidden sm:inline">Overzicht</span>
+                </div>
+                
+                <div class="h-1 w-4 md:w-8 bg-gray-200"></div>
+                
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="checkout-step-indicator step-2 w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-display text-lg font-bold flex-shrink-0">2</div>
+                    <span class="text-xs md:text-sm font-bold uppercase tracking-widest text-gray-400 hidden sm:inline">Adres</span>
+                </div>
+                
+                <div class="h-1 w-4 md:w-8 bg-gray-200"></div>
+                
+                <div class="flex items-center gap-2 md:gap-4">
+                    <div class="checkout-step-indicator step-3 w-10 h-10 md:w-12 md:h-12 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-display text-lg font-bold flex-shrink-0">3</div>
+                    <span class="text-xs md:text-sm font-bold uppercase tracking-widest text-gray-400 hidden sm:inline">Betaling</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            
+            <!-- Checkout Formulier Sectie -->
+            <div class="lg:col-span-2">
+                
+                <!-- STAP 1: OVERZICHT -->
+                <div id="step-1" class="checkout-section">
+                    <div class="bg-white rounded-2xl shadow-sleek p-8">
+                        <h2 class="font-display text-2xl uppercase text-brand-black mb-6">Bestelingsoverzicht</h2>
+                        
+                        <div id="checkout-items-list" class="space-y-4 border-b border-gray-100 pb-6 mb-6">
+                            <!-- Items worden hier ingevoegd -->
+                        </div>
+
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-gray-600 font-medium">Subtotaal</span>
+                            <span id="checkout-subtotal" class="font-bold text-lg">€0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center mb-6">
+                            <span class="text-gray-600 font-medium">Geschatte verzending</span>
+                            <span id="checkout-shipping" class="font-bold text-lg">€5.99</span>
+                        </div>
+                        
+                        <div class="flex justify-between items-center border-t pt-6 border-gray-100">
+                            <span class="font-display text-xl uppercase text-brand-black">Totaal</span>
+                            <span id="checkout-total" class="font-display text-3xl text-brand-red">€0.00</span>
+                        </div>
+
+                        <button onclick="goToStep(2)" class="mt-8 w-full py-4 bg-brand-black text-white font-bold uppercase tracking-widest rounded-xl hover:bg-brand-red transition-all flex items-center justify-center gap-2">
+                            Doorgaan <span class="material-symbols-outlined">arrow_forward</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- STAP 2: ADRES -->
+                <div id="step-2" class="checkout-section hidden">
+                    <div class="bg-white rounded-2xl shadow-sleek p-8">
+                        <h2 class="font-display text-2xl uppercase text-brand-black mb-6">Verzendadres</h2>
+                        
+                        <form id="address-form" class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Voornaam *</label>
+                                    <input type="text" id="fname" required placeholder="Jan" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Achternaam *</label>
+                                    <input type="text" id="lname" required placeholder="Jansen" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">E-mailadres *</label>
+                                <input type="email" id="email" required placeholder="jan@example.com" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Telefoonnummer *</label>
+                                <input type="tel" id="phone" required placeholder="+32 123 456 789" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Straat & Huisnummer *</label>
+                                <input type="text" id="street" required placeholder="Hoofdstraat 123" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                            </div>
+
+                            <div class="grid md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Postcode *</label>
+                                    <input type="text" id="postal" required placeholder="2000" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Plaats *</label>
+                                    <input type="text" id="city" required placeholder="Antwerpen" class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-widest text-gray-600 mb-2">Land *</label>
+                                <select id="country" required class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black transition-colors">
+                                    <option value="">Selecteer een land</option>
+                                    <option value="BE">België</option>
+                                    <option value="NL">Nederland</option>
+                                    <option value="FR">Frankrijk</option>
+                                    <option value="DE">Duitsland</option>
+                                    <option value="AT">Oostenrijk</option>
+                                    <option value="LU">Luxemburg</option>
+                                </select>
+                            </div>
+
+                            <div class="border-t border-gray-100 pt-6 mt-6">
+                                <label class="flex items-center gap-3 cursor-pointer">
+                                    <input type="checkbox" id="same-as-billing" checked class="w-5 h-5 accent-brand-black">
+                                    <span class="text-sm font-medium text-gray-600">Facturadres is hetzelfde als verzendadres</span>
+                                </label>
+                            </div>
+                        </form>
+
+                        <div class="flex gap-4 mt-8">
+                            <button onclick="goToStep(1)" class="flex-1 py-4 bg-white border-2 border-gray-200 text-brand-black font-bold uppercase tracking-widest rounded-xl hover:border-brand-black transition-all">
+                                Terug
+                            </button>
+                            <button onclick="goToStep(3)" class="flex-1 py-4 bg-brand-black text-white font-bold uppercase tracking-widest rounded-xl hover:bg-brand-red transition-all flex items-center justify-center gap-2">
+                                Doorgaan <span class="material-symbols-outlined">arrow_forward</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STAP 3: BETALING -->
+                <div id="step-3" class="checkout-section hidden">
+                    <div class="bg-white rounded-2xl shadow-sleek p-8">
+                        <h2 class="font-display text-2xl uppercase text-brand-black mb-6">Betaalmethode</h2>
+                        
+                        <div class="space-y-4 mb-8">
+                            <label class="flex items-center p-4 border-2 border-brand-black rounded-xl cursor-pointer bg-gray-50 transition-all">
+                                <input type="radio" name="payment" value="creditcard" checked class="w-5 h-5 accent-brand-black">
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Creditkaart</p>
+                                    <p class="text-xs text-gray-500">Visa, Mastercard, American Express</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all">
+                                <input type="radio" name="payment" value="paypal" class="w-5 h-5 accent-brand-black">
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">PayPal</p>
+                                    <p class="text-xs text-gray-500">Snel en veilig betalen met PayPal</p>
+                                </div>
+                            </label>
+
+                            <!-- PayPal button container (geladen wanneer PayPal gekozen wordt) -->
+                            <div id="paypal-button-container" class="hidden mt-4"></div>
+
+                            <label class="flex items-center p-4 border-2 border-gray-200 rounded-xl cursor-pointer hover:border-gray-300 transition-all">
+                                <input type="radio" name="payment" value="banktransfer" class="w-5 h-5 accent-brand-black">
+                                <div class="ml-4">
+                                    <p class="font-bold text-gray-900">Bankoverschrijving</p>
+                                    <p class="text-xs text-gray-500">Betaal via je eigen bank</p>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-8">
+                            <p class="text-xs text-gray-600">
+                                <span class="font-bold">ℹ️ Veiligheid:</span> Al je betalingsgegevens worden versleuteld verzonden. Je creditcardgegevens zijn veilig.
+                            </p>
+                        </div>
+
+                        <div class="flex gap-4">
+                            <button onclick="goToStep(2)" class="flex-1 py-4 bg-white border-2 border-gray-200 text-brand-black font-bold uppercase tracking-widest rounded-xl hover:border-brand-black transition-all">
+                                Terug
+                            </button>
+                            <button onclick="submitOrder(event)" class="flex-1 py-4 bg-brand-red text-white font-bold uppercase tracking-widest rounded-xl hover:bg-brand-black transition-all flex items-center justify-center gap-2">
+                                Betalen <span class="material-symbols-outlined">lock</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Order Summary Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-2xl shadow-sleek p-8 sticky top-32">
+                    <h3 class="font-display text-xl uppercase text-brand-black mb-6">Samenvatting</h3>
+                    
+                    <div id="sidebar-items" class="space-y-4 mb-6 border-b border-gray-100 pb-6">
+                        <!-- Items worden hier ingevoegd -->
+                    </div>
+
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between text-gray-600">
+                            <span>Subtotaal</span>
+                            <span id="sidebar-subtotal">€0.00</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Verzending</span>
+                            <span id="sidebar-shipping">€5.99</span>
+                        </div>
+                        <div class="flex justify-between text-gray-600">
+                            <span>Korting</span>
+                            <span id="sidebar-discount">€0.00</span>
+                        </div>
+                        <div class="border-t border-gray-100 pt-4 mt-4 flex justify-between font-bold">
+                            <span>Totaal</span>
+                            <span id="sidebar-total" class="font-display text-2xl text-brand-red">€0.00</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-8 pt-8 border-t border-gray-100">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                            <p class="text-xs font-bold text-green-800 uppercase tracking-widest mb-1">✓ Gratis verzending</p>
+                            <p class="text-xs text-green-700">bij aankopen boven €100</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-50 border-t border-gray-100 mt-16 pt-8 pb-4">
+        <div class="max-w-[1400px] mx-auto px-6 text-center">
+            <div class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">
+                &copy; 2026 Ride4Change. Alle rechten voorbehouden.
+            </div>
+        </div>
+    </footer>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAKIo2qEw1LTWmySo_Nz5K758561Qr1EZA",
+            authDomain: "r4c-leden.firebaseapp.com",
+            projectId: "r4c-leden",
+            storageBucket: "r4c-leden.firebasestorage.app",
+            messagingSenderId: "92499146534",
+            appId: "1:92499146534:web:f5f5d2913c87cdc4bf33e7"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        window.currentUser = null;
+        window.cart = [];
+        const SHIPPING_COST = 5.99;
+        const FREE_SHIPPING_THRESHOLD = 100;
+        const stripe = Stripe('pk_live_51SVbbzBMG1O0ho8O4VrQPXKwzSsF3r9iPL0N7QMaqEIS2l9WHHX2lMzTsQ8zW0H4VyAJElWkHlG5rlDG9UP7DTP3004at9NwrB');
+
+        // --- HELPER FUNCTIES ---
+        window.goToStep = function(stepNumber) {
+            // Valideer stap 2 als we doorgaan
+            if (stepNumber === 3) {
+                const form = document.getElementById('address-form');
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.checkout-section').forEach(el => el.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(`step-${stepNumber}`).classList.remove('hidden');
+            
+            // Update step indicators
+            document.querySelectorAll('.checkout-step-indicator').forEach((el, idx) => {
+                const stepNum = idx + 1;
+                if (stepNum < stepNumber) {
+                    el.classList.remove('bg-gray-200', 'text-gray-600');
+                    el.classList.add('bg-brand-green', 'text-white');
+                } else if (stepNum === stepNumber) {
+                    el.classList.remove('bg-gray-200', 'text-gray-600');
+                    el.classList.add('bg-brand-black', 'text-white');
+                } else {
+                    el.classList.remove('bg-brand-black', 'bg-brand-green', 'text-white');
+                    el.classList.add('bg-gray-200', 'text-gray-600');
+                }
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.renderCheckout = function() {
+            const itemsHTML = window.cart.map(item => `
+                <div class="flex gap-4 pb-4">
+                    <div class="w-20 h-24 bg-gray-100 rounded-lg overflow-hidden flex-shrink-0">
+                        <img src="${item.foto || 'https://images.unsplash.com/photo-1541625602330-2277a4c4618c?q=80&w=800&auto=format&fit=crop'}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-grow">
+                        <h4 class="font-bold text-gray-900 text-sm">${item.naam}</h4>
+                        <p class="text-xs text-gray-500 mt-1">Maat: ${item.gekozenMaat || 'N/A'}</p>
+                        <p class="text-xs text-gray-500">Aantal: ${item.aantal}</p>
+                        <p class="font-bold text-gray-900 mt-2">€${(parseFloat(item.prijs) * item.aantal).toFixed(2)}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('checkout-items-list').innerHTML = itemsHTML;
+            document.getElementById('sidebar-items').innerHTML = itemsHTML;
+
+            const subtotal = window.cart.reduce((sum, item) => sum + (parseFloat(item.prijs) * item.aantal), 0);
+            const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+            const total = subtotal + shipping;
+
+            document.getElementById('checkout-subtotal').innerText = `€${subtotal.toFixed(2)}`;
+            document.getElementById('checkout-shipping').innerText = shipping === 0 ? 'GRATIS' : `€${shipping.toFixed(2)}`;
+            document.getElementById('checkout-total').innerText = `€${total.toFixed(2)}`;
+
+            document.getElementById('sidebar-subtotal').innerText = `€${subtotal.toFixed(2)}`;
+            document.getElementById('sidebar-shipping').innerText = shipping === 0 ? 'GRATIS' : `€${shipping.toFixed(2)}`;
+            document.getElementById('sidebar-total').innerText = `€${total.toFixed(2)}`;
+        };
+
+        // Dynamically load PayPal SDK (use your client-id in production)
+        window.loadPayPalSDK = function() {
+            if (window.paypalLoaded) return Promise.resolve();
+            return new Promise((resolve, reject) => {
+                const s = document.createElement('script');
+                s.src = 'https://www.paypal.com/sdk/js?client-id=sb&currency=EUR';
+                s.async = true;
+                s.onload = () => { window.paypalLoaded = true; resolve(); };
+                s.onerror = (e) => reject(e);
+                document.head.appendChild(s);
+            });
+        };
+
+        window.renderPayPalButtons = async function(total, orderData) {
+            await window.loadPayPalSDK();
+            const container = document.getElementById('paypal-button-container');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+
+            if (window.paypalButtonsInstance && window.paypalButtonsInstance.close) {
+                try { window.paypalButtonsInstance.close(); } catch (e) { /* ignore */ }
+            }
+
+            window.paypalButtonsInstance = paypal.Buttons({
+                createOrder: (data, actions) => {
+                    return actions.order.create({
+                        purchase_units: [{ amount: { value: total.toFixed(2) } }]
+                    });
+                },
+                onApprove: (data, actions) => {
+                    return actions.order.capture().then(async (details) => {
+                        orderData.betaalmethode = 'paypal';
+                        orderData.payment_provider = 'paypal';
+                        orderData.payment_id = details.id || data.orderID;
+
+                        // Stuur order naar backend (Google Script)
+                        try {
+                            const res = await fetch(GOOGLE_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(orderData) });
+                            const resp = await res.json();
+                            try {
+                                const orderId = resp.orderId || orderData.payment_id || ('R4C-' + Date.now());
+                                const savedOrder = { orderId, createdAt: Date.now(), items: window.cart, totaal: orderData.totaal, payment: orderData.payment_provider };
+                                const prev = JSON.parse(localStorage.getItem('r4c_orders') || '[]');
+                                prev.unshift(savedOrder);
+                                localStorage.setItem('r4c_orders', JSON.stringify(prev));
+                                localStorage.setItem('r4c_last_order', JSON.stringify(savedOrder));
+                            } catch (e) { console.error('Kon order lokaal niet opslaan', e); }
+                            localStorage.removeItem('r4c_cart');
+                            window.location.href = `./order-confirmation.html?orderId=${resp.orderId || orderData.payment_id}`;
+                        } catch (err) {
+                            alert('Betaling geslaagd maar opslaan van bestelling faalde. Contacteer support.');
+                            console.error(err);
+                        }
+                    });
+                },
+                onError: (err) => { console.error(err); alert('Betaling mislukt. Probeer het opnieuw.'); }
+            }).render('#paypal-button-container');
+        };
+
+        // Show/hide PayPal buttons when payment method changes
+        document.addEventListener('change', (e) => {
+            if (e.target && e.target.name === 'payment') {
+                const paypalContainer = document.getElementById('paypal-button-container');
+                if (e.target.value === 'paypal') {
+                    paypalContainer.classList.remove('hidden');
+                    // Render buttons with current totals (order creation happens on click)
+                    const subtotal = window.cart.reduce((sum, item) => sum + (parseFloat(item.prijs) * item.aantal), 0);
+                    const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+                    const total = subtotal + shipping;
+                    const orderData = { actie: 'nieuwe_bestelling', items: window.cart, subtotaal: subtotal, verzending: shipping, totaal: total };
+                    window.renderPayPalButtons(total, orderData).catch(err => console.error('PayPal load failed', err));
+                } else {
+                    paypalContainer.classList.add('hidden');
+                    const container = document.getElementById('paypal-button-container');
+                    if (container) container.innerHTML = '';
+                }
+            }
+        });
+
+        window.submitOrder = async function(event) {
+            const fname = document.getElementById('fname').value;
+            const lname = document.getElementById('lname').value;
+            const email = document.getElementById('email').value;
+            const phone = document.getElementById('phone').value;
+            const street = document.getElementById('street').value;
+            const postal = document.getElementById('postal').value;
+            const city = document.getElementById('city').value;
+            const country = document.getElementById('country').value;
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+
+            if (!fname || !lname || !email || !phone || !street || !postal || !city || !country) {
+                alert('Vul alstublieft alle velden in.');
+                return;
+            }
+
+            const btn = event.currentTarget;
+
+            const subtotal = window.cart.reduce((sum, item) => sum + (parseFloat(item.prijs) * item.aantal), 0);
+            const shipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_COST;
+            const total = subtotal + shipping;
+
+            const orderData = {
+                actie: paymentMethod === 'creditcard' ? 'stripe_checkout' : 'nieuwe_bestelling',
+                email: email,
+                naam: `${fname} ${lname}`,
+                telefoon: phone,
+                adres: `${street}, ${postal} ${city}, ${country}`,
+                items: window.cart,
+                subtotaal: subtotal,
+                verzending: shipping,
+                totaal: total,
+                betaalmethode: paymentMethod
+            };
+
+            // If PayPal selected, render/pay via PayPal buttons (they handle capture)
+            if (paymentMethod === 'paypal') {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> PayPal laden...';
+                try {
+                    await window.renderPayPalButtons(total, orderData);
+                    // Let PayPal buttons take over; user will complete payment there.
+                    btn.disabled = false;
+                    btn.innerHTML = 'Betalen <span class="material-symbols-outlined">lock</span>';
+                } catch (err) {
+                    alert('Kon PayPal niet laden. Probeer opnieuw.');
+                    console.error(err);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Betalen <span class="material-symbols-outlined">lock</span>';
+                }
+                return;
+            }
+
+            if (paymentMethod === 'creditcard') {
+                btn.disabled = true;
+                btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Stripe laden...';
+
+                try {
+                    const res = await fetch(GOOGLE_SCRIPT_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(orderData)
+                    });
+
+                    const text = await res.text();
+                    let data;
+                    try {
+                        data = JSON.parse(text);
+                    } catch (e) {
+                        throw new Error(`Ongeldige response van backend: ${text}`);
+                    }
+
+                    if (!res.ok) {
+                        throw new Error(data.error || data.message || `HTTP ${res.status}`);
+                    }
+
+                    const sessionId = data.id || data.sessionId;
+                    if (!sessionId) {
+                        throw new Error(data.error || data.message || `Geen Checkout session id teruggekregen: ${JSON.stringify(data)}`);
+                    }
+
+                    const result = await stripe.redirectToCheckout({ sessionId });
+                    if (result.error) {
+                        throw new Error(result.error.message);
+                    }
+                } catch (error) {
+                    console.error('Stripe checkout fetch error:', error);
+                    alert(`Er ging iets mis: ${error.message}`);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Betalen <span class="material-symbols-outlined">lock</span>';
+                }
+                return;
+            }
+
+            // For other payment methods (banktransfer / creditcard placeholder), create order directly
+            btn.disabled = true;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Bestelling verwerken...';
+
+            try {
+                const res = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(orderData)
+                });
+                const data = await res.json();
+
+                if (data.status === 'success') {
+                    // Save order locally for order history
+                    try {
+                        const orderId = data.orderId || ('R4C-' + Date.now());
+                        const savedOrder = { orderId, createdAt: Date.now(), items: window.cart, totaal: orderData.totaal };
+                        const prev = JSON.parse(localStorage.getItem('r4c_orders') || '[]');
+                        prev.unshift(savedOrder);
+                        localStorage.setItem('r4c_orders', JSON.stringify(prev));
+                        localStorage.setItem('r4c_last_order', JSON.stringify(savedOrder));
+                    } catch (e) { console.error('Kon order lokaal niet opslaan', e); }
+
+                    localStorage.removeItem('r4c_cart');
+                    // For creditcard you would redirect to a payment gateway here
+                    window.location.href = `./order-confirmation.html?orderId=${data.orderId || 'order'}`;
+                } else {
+                    throw new Error(data.message || 'Fout bij bestelling');
+                }
+            } catch (error) {
+                alert(`Er ging iets mis: ${error.message}`);
+                btn.disabled = false;
+                btn.innerHTML = 'Betalen <span class="material-symbols-outlined">lock</span>';
+            }
+        };
+
+        // --- INIT ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Load cart from localStorage
+            const savedCart = localStorage.getItem('r4c_cart');
+            if (savedCart) {
+                window.cart = JSON.parse(savedCart);
+            } else {
+                // Redirect if no cart items
+                alert('Je winkelmandje is leeg!');
+                window.location.href = './index.html';
+                return;
+            }
+
+            renderCheckout();
+        });
+
+        // Check authentication
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                window.currentUser = { naam: user.displayName || 'Gebruiker', email: user.email };
+                document.getElementById('email').value = user.email;
+                document.getElementById('fname').value = user.displayName?.split(' ')[0] || '';
+            }
+        });
+    </script>
+
+</body>
+</html>
