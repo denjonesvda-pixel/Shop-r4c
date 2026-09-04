@@ -3,202 +3,343 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Webshop | Ride4Change</title>
-    
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="De officiële Ride4Change webshop. Steun onze missie met Ride4Change merchandise.">
+    <title>Shop | Ride4Change</title>
+
     <link rel="icon" type="image/png" href="../favicon.ico">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="/config.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..700,0..1,-50..200" rel="stylesheet">
+
     <script>
         tailwind.config = {
             theme: {
                 extend: {
                     colors: {
-                        'brand-red': '#FF4D4D', 'brand-yellow': '#FFCE00', 'brand-green': '#009E49',
-                        'brand-black': '#0a0a0a', 'brand-gray': '#F3F4F6', 'surface': '#FFFFFF',
+                        'r4c-red': '#FF4D4D',
+                        'r4c-black': '#090909',
+                        'r4c-yellow': '#FFCE00',
+                        'r4c-green': '#009E49'
                     },
                     fontFamily: {
-                        'display': ['"Anton"', 'sans-serif'], 'body': ['"Inter"', 'sans-serif']
+                        display: ['Anton', 'sans-serif'],
+                        body: ['Inter', 'sans-serif']
                     },
                     boxShadow: {
-                        'sleek': '0 10px 40px -10px rgba(0,0,0,0.08)',
-                        'sleek-hover': '0 20px 40px -10px rgba(0,0,0,0.12)',
-                        'cart': '-10px 0 30px rgba(0,0,0,0.1)'
+                        shop: '0 12px 45px rgba(0,0,0,.08)',
+                        panel: '-18px 0 50px rgba(0,0,0,.14)'
                     }
                 }
             }
         }
     </script>
+
     <style>
-        ::-webkit-scrollbar { width: 6px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: #E5E7EB; border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
-        
-        .cart-slide-in { transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        .cart-open { transform: translateX(0); }
-        
-        /* Smooth image rendering */
-        img { image-rendering: -webkit-optimize-contrast; }
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { overflow-x: hidden; }
+        ::selection { background: #FF4D4D; color: white; }
+
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: #f5f5f5; }
+        ::-webkit-scrollbar-thumb { background: #cfcfcf; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #999; }
+
+        .hero-grid {
+            background-image:
+                linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px);
+            background-size: 45px 45px;
+        }
+
+        .product-card {
+            animation: cardIn .45s ease both;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .cart-panel {
+            transform: translateX(105%);
+            transition: transform .38s cubic-bezier(.16,1,.3,1);
+        }
+
+        .cart-panel.open { transform: translateX(0); }
+
+        .cart-overlay {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity .3s ease, visibility .3s ease;
+        }
+
+        .cart-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-count {
+            transition: transform .2s ease, opacity .2s ease;
+        }
+
+        .cart-count.bump {
+            animation: bump .3s ease;
+        }
+
+        @keyframes bump {
+            50% { transform: scale(1.35); }
+        }
+
+        .image-wrap img {
+            transition: transform .65s cubic-bezier(.2,.7,.2,1);
+        }
+
+        .product-card:hover .image-wrap img {
+            transform: scale(1.055);
+        }
+
+        .filter-btn.active {
+            background: #090909;
+            color: white;
+            border-color: #090909;
+        }
+
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .no-scroll { overflow: hidden; }
     </style>
 </head>
-<body class="font-body text-brand-black antialiased min-h-screen flex flex-col bg-white relative overflow-x-hidden">
 
-    <!-- Top Announcement Bar -->
-    <div class="bg-brand-black text-white text-[10px] font-bold uppercase tracking-widest py-2 text-center relative z-50">
-        100% van de winst gaat naar KickCancer & Lokale Goede Doelen
+<body class="font-body bg-white text-r4c-black antialiased">
+
+    <!-- Announcement -->
+    <div class="bg-r4c-black text-white text-[10px] sm:text-[11px] font-extrabold uppercase tracking-[.18em] text-center px-4 py-2.5">
+        100% van de winst gaat naar KickCancer & lokale goede doelen
     </div>
 
-    <!-- Navigatiebalk -->
-    <nav class="sticky top-0 z-40 h-20 bg-white/95 backdrop-blur-md border-b border-gray-100 transition-all">
-        <div class="max-w-[1400px] mx-auto w-full px-6 flex justify-between items-center h-full">
-            
-            <a href="../index.html" class="flex items-center gap-3 group">
-                <!-- Zorg dat de URL naar je logo klopt (../ als het in de hoofdmap staat) -->
-                <img src="../R4C ZWART.png" alt="Ride4Change Logo" class="h-12 w-auto object-contain transition-transform duration-300 group-hover:scale-105">
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-xl border-b border-black/[.06]">
+        <div class="max-w-[1450px] mx-auto h-[76px] px-5 sm:px-8 flex items-center justify-between gap-5">
+
+            <a href="../index.html" class="shrink-0 group" aria-label="Ride4Change home">
+                <!-- Volgens je huidige mapstructuur staat het logo in de shopmap. -->
+                <img src="R4C ZWART.png" alt="Ride4Change" class="h-10 sm:h-12 w-auto object-contain group-hover:scale-[1.03] transition-transform">
             </a>
-            
-            <div class="flex items-center gap-6">
-                <!-- Login / Profiel -->
-                <a id="nav-account-btn" href="../account.html" onclick="this.href='../account.html?return=' + window.location.href" class="text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-brand-black transition-colors hidden md:flex items-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]">person</span> Account
+
+            <div class="flex items-center gap-2 sm:gap-5">
+                <a id="nav-account-btn"
+                   href="../account.html"
+                   onclick="this.href='../account.html?return=' + encodeURIComponent(window.location.href)"
+                   class="hidden md:flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.14em] text-neutral-500 hover:text-r4c-black transition-colors">
+                    <span class="material-symbols-outlined text-[19px]">person</span>
+                    Account
                 </a>
-                
-                <div id="user-welcome" class="hidden flex items-center gap-4">
-                    <a href="https://www.inschrijven.ride4change.be/account.html" onclick="this.href='../account.html?return=' + window.location.href" class="text-brand-black text-[11px] font-bold uppercase tracking-widest hover:text-brand-red transition-colors flex items-center gap-1">
-                        <span class="material-symbols-outlined text-[16px]">manage_accounts</span> <span id="user-welcome-name"></span>
+
+                <div id="user-welcome" class="hidden items-center gap-3">
+                    <a href="../account.html"
+                       class="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.12em] hover:text-r4c-red transition-colors">
+                        <span class="material-symbols-outlined text-[18px]">manage_accounts</span>
+                        <span id="user-welcome-name" class="max-w-[120px] truncate"></span>
                     </a>
-                    <div class="w-px h-4 bg-gray-200"></div>
-                    <button onclick="logoutUser()" class="text-gray-400 text-[10px] font-bold uppercase tracking-widest hover:text-brand-red transition-colors">Uitloggen</button>
+                    <button onclick="logoutUser()" class="hidden sm:block text-[10px] font-bold uppercase tracking-widest text-neutral-400 hover:text-r4c-red">
+                        Uitloggen
+                    </button>
                 </div>
 
-                <!-- Winkelmandje Knop -->
-                <button onclick="toggleCart()" class="relative flex items-center gap-2 bg-gray-50 hover:bg-gray-100 px-4 py-2.5 rounded-full transition-colors group">
-                    <span class="material-symbols-outlined text-[20px] text-brand-black group-hover:text-brand-red transition-colors">shopping_bag</span>
-                    <span id="cart-count" class="text-xs font-bold text-brand-black">0</span>
+                <button onclick="openCart()"
+                        class="relative h-11 px-4 rounded-full bg-neutral-100 hover:bg-neutral-200 flex items-center gap-2 transition-colors"
+                        aria-label="Open winkelmandje">
+                    <span class="material-symbols-outlined text-[21px]">shopping_bag</span>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider hidden sm:inline">Mandje</span>
+                    <span id="cart-count"
+                          class="cart-count min-w-5 h-5 px-1.5 rounded-full bg-r4c-red text-white text-[10px] font-extrabold flex items-center justify-center">
+                        0
+                    </span>
                 </button>
             </div>
-            
         </div>
     </nav>
 
-    <!-- Hero Sectie (Echte Webshop Look) -->
-    <header class="relative w-full h-[50vh] min-h-[400px] max-h-[600px] flex items-center justify-center overflow-hidden bg-brand-black">
-        <img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&q=80&w=2000" class="absolute inset-0 w-full h-full object-cover opacity-50">
-        <div class="absolute inset-0 bg-gradient-to-t from-brand-black/90 via-brand-black/40 to-transparent"></div>
-        <div class="relative z-10 text-center px-6 max-w-3xl">
-            <span class="inline-block py-1 px-3 border border-white/30 rounded-full text-white text-[10px] font-bold uppercase tracking-widest mb-6 backdrop-blur-sm">De Officiële Collectie</span>
-            <h1 class="font-display text-6xl md:text-8xl uppercase text-white leading-none mb-6">Support De <span class="text-brand-red">Missie</span></h1>
-            <p class="text-gray-300 text-sm md:text-base font-medium max-w-xl mx-auto">Draag met trots onze officiële uitrusting. Elk gekocht item draagt direct bij aan het behalen van onze donatiedoelen.</p>
+    <!-- Hero -->
+    <header class="relative overflow-hidden bg-r4c-black text-white">
+        <div class="absolute inset-0 hero-grid opacity-70"></div>
+        <div class="absolute -right-32 -top-32 w-[420px] h-[420px] rounded-full bg-r4c-red/20 blur-[90px]"></div>
+        <div class="absolute -left-32 -bottom-40 w-[420px] h-[420px] rounded-full bg-r4c-yellow/10 blur-[100px]"></div>
+
+        <div class="relative max-w-[1450px] mx-auto px-5 sm:px-8 py-20 sm:py-28 lg:py-32">
+            <div class="max-w-4xl">
+                <div class="inline-flex items-center gap-2 border border-white/20 bg-white/5 backdrop-blur px-4 py-2 rounded-full mb-7">
+                    <span class="w-1.5 h-1.5 rounded-full bg-r4c-red"></span>
+                    <span class="text-[10px] font-extrabold uppercase tracking-[.2em] text-white/75">Officiële Ride4Change shop</span>
+                </div>
+
+                <h1 class="font-display uppercase leading-[.88] tracking-tight text-[64px] sm:text-[86px] lg:text-[118px]">
+                    Ride.<br>
+                    <span class="text-r4c-red">Support.</span><br>
+                    Change.
+                </h1>
+
+                <div class="mt-8 max-w-xl flex flex-col sm:flex-row sm:items-end gap-6">
+                    <p class="text-white/60 text-sm sm:text-base leading-7">
+                        Draag Ride4Change. Steun onze missie. Elke aankoop helpt mee om impact te maken.
+                    </p>
+                    <a href="#collectie"
+                       class="shrink-0 inline-flex items-center justify-center gap-2 bg-white text-r4c-black hover:bg-r4c-red hover:text-white px-6 py-3.5 rounded-full text-[11px] font-extrabold uppercase tracking-widest transition-all">
+                        Bekijk collectie
+                        <span class="material-symbols-outlined text-[17px]">arrow_downward</span>
+                    </a>
+                </div>
+            </div>
         </div>
     </header>
 
-    <!-- Main Shop Sectie -->
-    <main class="flex-grow max-w-[1400px] mx-auto w-full px-6 py-16 relative z-10">
-        
-        <!-- Categorie Filters (Visueel) -->
-        <div class="flex items-center justify-center gap-4 mb-6 overflow-x-auto pb-4 hide-scrollbar">
-            <button class="px-6 py-2 bg-brand-black text-white text-[10px] font-bold uppercase tracking-widest rounded-full shrink-0">Alles Tonen</button>
-            <button class="px-6 py-2 bg-white border border-gray-200 text-gray-500 hover:text-brand-black hover:border-gray-300 text-[10px] font-bold uppercase tracking-widest rounded-full transition-colors shrink-0">Kledij</button>
-            <button class="px-6 py-2 bg-white border border-gray-200 text-gray-500 hover:text-brand-black hover:border-gray-300 text-[10px] font-bold uppercase tracking-widest rounded-full transition-colors shrink-0">Accessoires</button>
-            <button class="px-6 py-2 bg-white border border-gray-200 text-gray-500 hover:text-brand-black hover:border-gray-300 text-[10px] font-bold uppercase tracking-widest rounded-full transition-colors shrink-0">Sportvoeding</button>
-        </div>
+    <!-- Shop -->
+    <main id="collectie" class="max-w-[1450px] mx-auto px-5 sm:px-8 py-12 sm:py-16 lg:py-20">
 
-        <div class="max-w-[800px] mx-auto mb-12">
-            <input id="product-search" type="search" placeholder="Zoek producten, maten, beschrijving..." class="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-brand-black" />
-        </div>
+        <!-- Toolbar -->
+        <section class="mb-10">
+            <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+                <div>
+                    <p class="text-[10px] font-extrabold uppercase tracking-[.2em] text-r4c-red mb-2">Shop R4C</p>
+                    <h2 class="font-display uppercase text-5xl sm:text-6xl leading-none">De collectie</h2>
+                </div>
 
-        <!-- Product Grid -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 gap-y-12" id="products-grid">
-            <!-- Loader -->
-            <div class="col-span-full py-24 text-center text-gray-400 font-bold uppercase tracking-widest flex flex-col items-center gap-4">
-                <span class="material-symbols-outlined animate-spin text-4xl text-brand-red">sync</span> Collectie wordt geladen...
+                <div class="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+                    <label class="relative w-full sm:w-[320px]">
+                        <span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-[19px] text-neutral-400">search</span>
+                        <input id="product-search"
+                               type="search"
+                               autocomplete="off"
+                               placeholder="Zoek in de collectie..."
+                               class="w-full h-12 pl-11 pr-4 rounded-xl border border-neutral-200 bg-white text-sm outline-none focus:border-r4c-black transition-colors">
+                    </label>
+
+                    <label class="relative">
+                        <span class="sr-only">Sorteer producten</span>
+                        <select id="sort-products"
+                                class="h-12 w-full sm:w-[190px] appearance-none rounded-xl border border-neutral-200 bg-white pl-4 pr-10 text-[11px] font-extrabold uppercase tracking-wider outline-none focus:border-r4c-black">
+                            <option value="featured">Uitgelicht</option>
+                            <option value="price-low">Prijs: laag → hoog</option>
+                            <option value="price-high">Prijs: hoog → laag</option>
+                            <option value="name">Naam A → Z</option>
+                        </select>
+                        <span class="material-symbols-outlined pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[18px]">expand_more</span>
+                    </label>
+                </div>
             </div>
+
+            <div id="category-filters" class="flex gap-2 overflow-x-auto pt-7 pb-1">
+                <button class="filter-btn active shrink-0 px-5 py-2.5 rounded-full border border-neutral-200 text-[10px] font-extrabold uppercase tracking-widest transition-colors" data-category="all">Alles</button>
+                <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full border border-neutral-200 text-[10px] font-extrabold uppercase tracking-widest text-neutral-500 hover:text-r4c-black transition-colors" data-category="kledij">Kledij</button>
+                <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full border border-neutral-200 text-[10px] font-extrabold uppercase tracking-widest text-neutral-500 hover:text-r4c-black transition-colors" data-category="accessoires">Accessoires</button>
+                <button class="filter-btn shrink-0 px-5 py-2.5 rounded-full border border-neutral-200 text-[10px] font-extrabold uppercase tracking-widest text-neutral-500 hover:text-r4c-black transition-colors" data-category="sportvoeding">Sportvoeding</button>
+            </div>
+        </section>
+
+        <!-- Product count -->
+        <div class="flex items-center justify-between border-b border-neutral-100 pb-4 mb-8">
+            <p id="result-count" class="text-[10px] font-extrabold uppercase tracking-[.16em] text-neutral-400"></p>
+            <button id="clear-filters" class="hidden text-[10px] font-extrabold uppercase tracking-widest text-r4c-red hover:underline">
+                Filters wissen
+            </button>
         </div>
+
+        <!-- Products -->
+        <section id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-5 gap-y-10" aria-live="polite">
+            <div class="col-span-full py-24 flex flex-col items-center justify-center gap-4 text-neutral-400">
+                <span class="material-symbols-outlined animate-spin text-4xl">progress_activity</span>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.2em]">Collectie laden...</p>
+            </div>
+        </section>
     </main>
 
-    <!-- Footer -->
-    <footer class="bg-gray-50 border-t border-gray-100 pt-16 pb-8">
-        <div class="max-w-[1400px] mx-auto px-6 text-center">
-            <h2 class="font-display text-3xl uppercase text-brand-black mb-4">Ride4Change</h2>
-            <p class="text-xs text-gray-500 font-medium mb-8 max-w-md mx-auto">Samen trappen we kanker de wereld uit. Bedankt voor het steunen van onze campagnes door het dragen van onze merchandise.</p>
-            <div class="flex items-center justify-center gap-6 text-gray-400">
-                <span class="material-symbols-outlined hover:text-brand-red cursor-pointer transition-colors">mail</span>
-                <span class="material-symbols-outlined hover:text-brand-red cursor-pointer transition-colors">public</span>
+    <!-- Mission strip -->
+    <section class="bg-r4c-black text-white">
+        <div class="max-w-[1450px] mx-auto px-5 sm:px-8 py-14 sm:py-18 flex flex-col md:flex-row md:items-center md:justify-between gap-7">
+            <div>
+                <p class="text-r4c-red text-[10px] font-extrabold uppercase tracking-[.2em] mb-3">Meer dan merchandise</p>
+                <h2 class="font-display uppercase text-4xl sm:text-5xl">Elke aankoop maakt impact.</h2>
             </div>
-            <div class="mt-12 text-[10px] text-gray-400 font-bold uppercase tracking-widest">
-                &copy; 2026 Ride4Change. Alle rechten voorbehouden.
+            <p class="max-w-md text-sm leading-7 text-white/50">
+                Met jouw steun kunnen we blijven fietsen, verbinden en geld inzamelen voor goede doelen.
+            </p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-neutral-100">
+        <div class="max-w-[1450px] mx-auto px-5 sm:px-8 py-12 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-8">
+            <div>
+                <h2 class="font-display uppercase text-3xl">Ride4Change</h2>
+                <p class="text-xs text-neutral-500 mt-2 max-w-sm leading-6">
+                    Samen trappen we kanker de wereld uit.
+                </p>
+            </div>
+            <div class="text-left sm:text-right">
+                <div class="flex sm:justify-end gap-4 mb-4">
+                    <a href="../index.html" class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400 hover:text-r4c-black">Website</a>
+                    <a href="../account.html" class="text-[10px] font-extrabold uppercase tracking-widest text-neutral-400 hover:text-r4c-black">Account</a>
+                </div>
+                <p class="text-[9px] font-bold uppercase tracking-widest text-neutral-300">© 2026 Ride4Change</p>
             </div>
         </div>
     </footer>
 
-    <!-- Shopping Cart Overlay -->
-    <div id="cart-overlay" class="fixed inset-0 bg-brand-black/60 backdrop-blur-sm z-[100] hidden opacity-0 transition-opacity duration-300" onclick="toggleCart()"></div>
-    
-    <!-- Shopping Cart Panel -->
-    <div id="cart-panel" class="fixed top-0 right-0 bottom-0 w-full max-w-md bg-white z-[110] shadow-cart cart-slide-in flex flex-col">
-        <div class="p-6 md:p-8 flex items-center justify-between">
-            <h2 class="font-display text-2xl uppercase text-brand-black">Winkelmandje</h2>
-            <button onclick="toggleCart()" class="text-gray-400 hover:text-brand-red transition-colors flex items-center justify-center w-10 h-10 bg-gray-50 rounded-full hover:bg-red-50">
+    <!-- Cart overlay -->
+    <div id="cart-overlay"
+         class="cart-overlay fixed inset-0 z-[100] bg-black/60 backdrop-blur-sm"
+         onclick="closeCart()"
+         aria-hidden="true"></div>
+
+    <!-- Cart -->
+    <aside id="cart-panel"
+           class="cart-panel fixed right-0 top-0 bottom-0 z-[110] w-full max-w-[470px] bg-white shadow-panel flex flex-col"
+           aria-label="Winkelmandje">
+
+        <header class="px-6 sm:px-8 py-6 flex items-center justify-between border-b border-neutral-100">
+            <div>
+                <p class="text-[9px] font-extrabold uppercase tracking-[.2em] text-r4c-red">Jouw selectie</p>
+                <h2 class="font-display uppercase text-3xl">Winkelmandje</h2>
+            </div>
+            <button onclick="closeCart()" class="w-10 h-10 rounded-full bg-neutral-100 hover:bg-r4c-black hover:text-white flex items-center justify-center transition-colors" aria-label="Sluiten">
                 <span class="material-symbols-outlined">close</span>
             </button>
-        </div>
-        
-        <div class="w-full h-px bg-gray-100"></div>
-        
-        <div id="cart-items" class="flex-grow overflow-y-auto p-6 md:p-8 space-y-6 custom-scrollbar">
-            <!-- Winkelmandje items komen hier -->
-            <div class="text-center text-gray-400 py-12 flex flex-col items-center gap-4">
-                <span class="material-symbols-outlined text-6xl text-gray-200">shopping_bag</span>
-                <p class="font-medium text-sm">Je winkelmandje is nog leeg.</p>
-            </div>
-        </div>
-        
-        <div class="p-6 md:p-8 bg-gray-50 border-t border-gray-100">
-            <div class="flex justify-between items-center mb-6">
-                <span class="text-gray-500 font-bold uppercase tracking-widest text-[11px]">Subtotaal</span>
-                <span id="cart-total" class="font-display text-3xl text-brand-black">€0.00</span>
-            </div>
-            <button onclick="handleCheckout()" id="checkout-btn" disabled class="w-full bg-brand-red disabled:bg-gray-300 disabled:cursor-not-allowed hover:bg-brand-black text-white font-bold uppercase tracking-widest py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl active:scale-[0.98]">
-                Afrekenen <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
-            </button>
-            <p class="text-[10px] text-gray-400 font-medium text-center mt-4">Prijzen zijn inclusief BTW. Verzendkosten worden berekend bij het afrekenen.</p>
-            <div id="checkout-msg" class="hidden mt-3 text-center text-xs font-bold text-brand-red"></div>
-        </div>
-    </div>
+        </header>
 
-    <!-- Toast Container -->
-    <div id="toast-container" class="fixed top-24 right-4 md:top-4 z-[9999] flex flex-col gap-3 pointer-events-none"></div>
-<!-- PRODUCT MODAL -->
-<div id="product-modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4">
-    <div class="absolute inset-0 bg-brand-black/60 backdrop-blur-sm" onclick="closeProductModal()"></div>
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl relative overflow-hidden flex flex-col md:flex-row max-h-[90vh]">
-        <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 p-2 bg-white/80 rounded-full hover:bg-brand-red hover:text-white transition-colors">
-            <span class="material-symbols-outlined">close</span>
-        </button>
-        
-        <div class="w-full md:w-1/2 h-64 md:h-auto bg-gray-100">
-            <img id="modal-img" src="" class="w-full h-full object-cover">
-        </div>
-        
-        <div class="w-full md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-            <h2 id="modal-title" class="font-display text-4xl uppercase mb-2"></h2>
-            <p id="modal-price" class="text-2xl font-bold text-brand-red mb-6"></p>
-            <p id="modal-desc" class="text-gray-600 text-sm mb-8 leading-relaxed"></p>
-            
-            <div id="modal-maat-wrapper">
-                <label class="block text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-2">Selecteer Maat</label>
-                <div id="modal-maat-select-container"></div>
+        <div id="cart-items" class="flex-1 overflow-y-auto px-6 sm:px-8 py-6"></div>
+
+        <footer class="border-t border-neutral-100 bg-neutral-50 px-6 sm:px-8 py-6">
+            <div class="flex items-end justify-between gap-4 mb-5">
+                <span class="text-[10px] font-extrabold uppercase tracking-[.16em] text-neutral-400">Subtotaal</span>
+                <span id="cart-total" class="font-display text-4xl">€0,00</span>
             </div>
-            
-            <button id="modal-add-btn" class="mt-8 w-full py-4 bg-brand-black text-white font-bold uppercase tracking-widest rounded-xl hover:bg-brand-red transition-all flex items-center justify-center gap-2">
-                <span class="material-symbols-outlined">shopping_cart</span> Toevoegen aan mandje
+
+            <button id="checkout-btn"
+                    onclick="handleCheckout()"
+                    disabled
+                    class="w-full h-14 rounded-xl bg-r4c-black text-white disabled:bg-neutral-200 disabled:text-neutral-400 disabled:cursor-not-allowed hover:bg-r4c-red transition-colors text-[11px] font-extrabold uppercase tracking-[.15em] flex items-center justify-center gap-2">
+                Naar afrekenen
+                <span class="material-symbols-outlined text-[19px]">arrow_forward</span>
             </button>
-        </div>
-    </div>
-</div>
+
+            <p class="text-[9px] text-neutral-400 text-center leading-5 mt-4">
+                Prijzen zijn inclusief BTW. Verzendkosten worden berekend bij het afrekenen.
+            </p>
+            <div id="checkout-msg" class="hidden mt-3 text-center text-xs font-bold text-r4c-red"></div>
+        </footer>
+    </aside>
+
+    <!-- Toast -->
+    <div id="toast-container" class="fixed right-4 top-24 z-[999] flex flex-col gap-2 pointer-events-none"></div>
+
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
         import { getAuth, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-auth.js";
@@ -215,378 +356,581 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
+        const FALLBACK_IMG = "https://images.unsplash.com/photo-1541625602330-2277a4c4618c?q=80&w=900&auto=format&fit=crop";
+        const CART_KEY = "r4c_cart";
+        const TEMP_CART_KEY = "r4c_temp_cart";
+
         window.currentUser = null;
-        window.cart = [];
+        window.cart = loadCart();
         window.liveProducten = [];
-        window.FALLBACK_IMG = 'https://images.unsplash.com/photo-1541625602330-2277a4c4618c?q=80&w=800&auto=format&fit=crop';
-        
-        // --- TOAST MELDINGEN ---
-        window.showToast = function(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const bgColor = type === 'error' ? 'bg-brand-red' : 'bg-brand-black';
-            const icon = type === 'error' ? 'error' : 'local_mall';
-            
-            toast.className = `${bgColor} text-white px-5 py-4 rounded-xl shadow-sleek flex items-center gap-3 transform translate-x-full transition-transform duration-400 ease-out pointer-events-auto`;
-            toast.innerHTML = `<span class="material-symbols-outlined text-[20px]">${icon}</span><p class="text-sm font-medium tracking-wide">${message}</p>`;
-            
-            container.appendChild(toast);
-            requestAnimationFrame(() => toast.classList.remove('translate-x-full'));
-            setTimeout(() => {
-                toast.classList.add('translate-x-full');
-                setTimeout(() => toast.remove(), 400);
-            }, 3000);
+
+        const state = {
+            search: "",
+            category: "all",
+            sort: "featured"
         };
 
-        // --- AUTHENTICATIE SYNC ---
+        // ---------------------------
+        // Helpers
+        // ---------------------------
+        function money(value) {
+            const amount = Number.parseFloat(value);
+            return Number.isFinite(amount)
+                ? amount.toLocaleString("nl-BE", { style: "currency", currency: "EUR" })
+                : "€0,00";
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#039;");
+        }
+
+        function normalize(value) {
+            return String(value ?? "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function getProductId(product) {
+            return String(product.id ?? product.ID ?? product.productId ?? "");
+        }
+
+        function getProductName(product) {
+            return product.naam ?? product.name ?? "Product";
+        }
+
+        function getProductPrice(product) {
+            return Number.parseFloat(product.prijs ?? product.price ?? 0) || 0;
+        }
+
+        function getProductImage(product) {
+            return product.foto ?? product.image ?? FALLBACK_IMG;
+        }
+
+        function getProductDescription(product) {
+            return product.beschrijving ?? product.description ?? "";
+        }
+
+        function getProductSizes(product) {
+            const raw = product.maten ?? product.sizes ?? "";
+            if (Array.isArray(raw)) return raw.map(String).map(v => v.trim()).filter(Boolean);
+            return String(raw)
+                .split(",")
+                .map(v => v.trim())
+                .filter(Boolean);
+        }
+
+        function getProductCategory(product) {
+            const raw = product.categorie ?? product.category ?? product.type ?? "";
+            return normalize(raw);
+        }
+
+        function loadCart() {
+            try {
+                const saved = localStorage.getItem(CART_KEY) || localStorage.getItem(TEMP_CART_KEY);
+                if (!saved) return [];
+                const parsed = JSON.parse(saved);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveCart() {
+            try {
+                localStorage.setItem(CART_KEY, JSON.stringify(window.cart));
+            } catch (error) {
+                console.error("Winkelmandje opslaan mislukt:", error);
+            }
+        }
+
+        // ---------------------------
+        // Toast
+        // ---------------------------
+        window.showToast = function(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+
+            toast.className = [
+                "pointer-events-auto",
+                "flex",
+                "items-center",
+                "gap-3",
+                "px-4",
+                "py-3.5",
+                "rounded-xl",
+                "shadow-xl",
+                "text-white",
+                "text-xs",
+                "font-semibold",
+                "translate-x-[120%]",
+                "transition-transform",
+                "duration-300",
+                type === "error" ? "bg-r4c-red" : "bg-r4c-black"
+            ].join(" ");
+
+            toast.innerHTML = `
+                <span class="material-symbols-outlined text-[19px]">
+                    ${type === "error" ? "error" : "check_circle"}
+                </span>
+                <span>${escapeHtml(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove("translate-x-[120%]"));
+
+            setTimeout(() => {
+                toast.classList.add("translate-x-[120%]");
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        };
+
+        // ---------------------------
+        // Auth
+        // ---------------------------
         onAuthStateChanged(auth, (user) => {
-            const navBtn = document.getElementById('nav-account-btn');
-            const welcomeBox = document.getElementById('user-welcome');
+            const accountBtn = document.getElementById("nav-account-btn");
+            const welcome = document.getElementById("user-welcome");
+            const name = document.getElementById("user-welcome-name");
 
             if (user) {
-                window.currentUser = { naam: user.displayName || 'Gebruiker', email: user.email };
-                navBtn.classList.add('hidden'); 
-                welcomeBox.classList.remove('hidden');
-                welcomeBox.classList.add('flex');
-                document.getElementById('user-welcome-name').innerText = window.currentUser.naam;
+                window.currentUser = {
+                    naam: user.displayName || "Gebruiker",
+                    email: user.email || ""
+                };
+
+                accountBtn.classList.add("hidden");
+                welcome.classList.remove("hidden");
+                welcome.classList.add("flex");
+                name.textContent = window.currentUser.naam;
             } else {
-                window.currentUser = null; 
-                navBtn.classList.remove('hidden'); 
-                navBtn.classList.add('flex');
-                welcomeBox.classList.add('hidden');
-                welcomeBox.classList.remove('flex');
+                window.currentUser = null;
+                accountBtn.classList.remove("hidden");
+                accountBtn.classList.add("md:flex");
+                welcome.classList.add("hidden");
+                welcome.classList.remove("flex");
             }
         });
 
-        window.logoutUser = function() {
-            signOut(auth).then(() => window.location.reload());
-        };
-
-        // --- DATA OPHALEN VIA GOOGLE SCRIPT ---
-        window.fetchProducts = async function() {
-            const grid = document.getElementById('products-grid');
+        window.logoutUser = async function() {
             try {
-                const res = await fetch(GOOGLE_SCRIPT_URL, { 
-                    method: 'POST', 
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ actie: "get_producten" }) 
-                });
-                const data = await res.json();
-                
-                if(data.status === 'success' && data.producten && data.producten.length > 0) {
-                    window.liveProducten = data.producten;
-                } else {
-                    window.liveProducten = [
-                        { id: "1", naam: "Classic R4C Hoodie", prijs: "45.00", foto: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&q=80&w=800", beschrijving: "Zware kwaliteit hoodie met geborduurd logo. Perfect voor na het sporten of op koude dagen.", maten: "S, M, L, XL" },
-                        { id: "2", naam: "Pro Koerstrui", prijs: "55.00", foto: "https://images.unsplash.com/photo-1521017430052-1694f41ddd6b?auto=format&fit=crop&q=80&w=800", beschrijving: "Aerodynamische wielertrui met ademende panelen en 3 achterzakken voor de lange afstand.", maten: "S, M, L" },
-                        { id: "3", naam: "Sport Drinkbus", prijs: "12.50", foto: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&q=80&w=800", beschrijving: "750ml bidon. BPA-vrij plastic, lekvrije dop. Onmisbaar voor elke rit.", maten: "" },
-                        { id: "4", naam: "R4C Cap", prijs: "25.00", foto: "https://images.unsplash.com/photo-1588850561407-ed78c282e89b?auto=format&fit=crop&q=80&w=800", beschrijving: "Klassieke dad-hat met subtiel logo. Verstelbare sluiting achteraan.", maten: "One Size" }
-                    ];
-                }
-                renderProducts();
-            } catch (err) {
-                console.error(err);
-                grid.innerHTML = '<div class="col-span-full text-brand-red font-bold text-center bg-red-50 p-6 rounded-xl border border-red-200">Fout bij ophalen van producten. Controleer de connectie.</div>';
+                await signOut(auth);
+                window.location.reload();
+            } catch (error) {
+                console.error(error);
+                showToast("Uitloggen is mislukt.", "error");
             }
         };
 
-        // --- PRODUCTEN RENDEREN (REAL WEBSHOP LOOK) ---
-       // --- PRODUCTEN RENDEREN (REAL WEBSHOP LOOK) ---
-        function renderProducts() {
-            const grid = document.getElementById('products-grid');
-            grid.innerHTML = '';
-            
-            window.liveProducten.forEach(prod => {
-                const img = prod.foto || window.FALLBACK_IMG;
+        // ---------------------------
+        // Products
+        // ---------------------------
+        async function fetchProducts() {
+            const grid = document.getElementById("products-grid");
 
-                const productCard = document.createElement('div');
-                productCard.className = 'bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-sleek transition-all duration-300 flex flex-col group';
-                productCard.innerHTML = `
-                    <div class="aspect-[4/5] w-full relative bg-gray-100 overflow-hidden rounded-t-2xl">
-                        <img loading="lazy" src="${img}" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                    </div>
-                    <div class="p-6 flex flex-col flex-grow">
-                        <h3 class="font-display text-xl uppercase text-brand-black leading-tight mb-2">${prod.naam}</h3>
-                        <p class="text-brand-red font-bold text-lg mb-6">€${parseFloat(prod.prijs).toFixed(2)}</p>
-                        
-                        <!-- DIT IS DE NIEUWE LINK NAAR PRODUCT.HTML -->
-                        <a href="product.html?id=${prod.id}" class="mt-auto w-full py-3.5 bg-brand-black text-white text-[11px] font-bold uppercase tracking-widest rounded-xl hover:bg-brand-red transition-all flex items-center justify-center gap-2 text-center">
-                            <span class="material-symbols-outlined text-[16px]">visibility</span> Bekijk Details
-                        </a>
-                    </div>
-                `;
-                grid.appendChild(productCard);
-            });
+            if (typeof GOOGLE_SCRIPT_URL === "undefined" || !GOOGLE_SCRIPT_URL) {
+                showProductError("GOOGLE_SCRIPT_URL ontbreekt in config.js.");
+                return;
+            }
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "text/plain;charset=utf-8"
+                    },
+                    body: JSON.stringify({ actie: "get_producten" })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.status !== "success" || !Array.isArray(data.producten)) {
+                    throw new Error(data.message || "Ongeldige productdata ontvangen.");
+                }
+
+                window.liveProducten = data.producten;
+                renderProducts();
+            } catch (error) {
+                console.error("Producten laden mislukt:", error);
+                showProductError("De producten konden niet worden geladen. Controleer je verbinding en config.js.");
+            }
         }
 
-        // --- WINKELMANDJE LOGICA ---
-        window.toggleCart = function() {
-            const panel = document.getElementById('cart-panel');
-            const overlay = document.getElementById('cart-overlay');
-            
-            if (panel.classList.contains('cart-open')) {
-                panel.classList.remove('cart-open');
-                overlay.classList.remove('opacity-100');
-                setTimeout(() => overlay.classList.add('hidden'), 400);
-            } else {
-                overlay.classList.remove('hidden');
-                setTimeout(() => overlay.classList.add('opacity-100'), 10);
-                panel.classList.add('cart-open');
-                renderCart();
-            }
-        };
+        function showProductError(message) {
+            document.getElementById("products-grid").innerHTML = `
+                <div class="col-span-full py-16 px-6 text-center rounded-2xl bg-red-50 border border-red-100">
+                    <span class="material-symbols-outlined text-4xl text-r4c-red">cloud_off</span>
+                    <p class="mt-4 text-sm font-bold text-r4c-black">${escapeHtml(message)}</p>
+                    <button onclick="location.reload()" class="mt-5 px-5 py-2.5 rounded-full bg-r4c-black text-white text-[10px] font-extrabold uppercase tracking-widest">
+                        Opnieuw proberen
+                    </button>
+                </div>
+            `;
+        }
 
-        window.addToCart = function(productId) {
-            const prod = window.liveProducten.find(p => p.id === productId);
-            if(!prod) return;
+        function getFilteredProducts() {
+            const query = normalize(state.search);
 
-            let gekozenMaat = null;
-            const maatSelect = document.getElementById(`maat-${productId}`);
-            if (maatSelect) {
-                if(maatSelect.value === "") {
-                    window.showToast("Je bent vergeten een maat te kiezen!", "error");
-                    // Geef het veld even een rode rand als hint
-                    maatSelect.classList.add('border-brand-red', 'ring-1', 'ring-brand-red');
-                    setTimeout(() => maatSelect.classList.remove('border-brand-red', 'ring-1', 'ring-brand-red'), 2000);
-                    return;
+            let products = window.liveProducten.filter(product => {
+                const searchable = normalize([
+                    getProductName(product),
+                    getProductDescription(product),
+                    product.categorie,
+                    product.category,
+                    product.type,
+                    product.maten
+                ].join(" "));
+
+                const matchesSearch = !query || searchable.includes(query);
+
+                const category = getProductCategory(product);
+                let matchesCategory = state.category === "all";
+
+                if (!matchesCategory) {
+                    // Ondersteunt zowel "kledij" als varianten zoals "kleding".
+                    if (state.category === "kledij") {
+                        matchesCategory = category.includes("kledij") || category.includes("kleding");
+                    } else {
+                        matchesCategory = category.includes(state.category);
+                    }
                 }
-                gekozenMaat = maatSelect.value;
+
+                return matchesSearch && matchesCategory;
+            });
+
+            if (state.sort === "price-low") {
+                products.sort((a, b) => getProductPrice(a) - getProductPrice(b));
+            } else if (state.sort === "price-high") {
+                products.sort((a, b) => getProductPrice(b) - getProductPrice(a));
+            } else if (state.sort === "name") {
+                products.sort((a, b) =>
+                    getProductName(a).localeCompare(getProductName(b), "nl", { sensitivity: "base" })
+                );
             }
 
-            const cartItemId = gekozenMaat ? `${productId}_${gekozenMaat}` : productId;
-            const existingItem = window.cart.find(i => i.cartItemId === cartItemId);
+            return products;
+        }
 
-            if (existingItem) {
-                existingItem.aantal++;
+        function renderProducts() {
+            const grid = document.getElementById("products-grid");
+            const resultCount = document.getElementById("result-count");
+            const clearFilters = document.getElementById("clear-filters");
+
+            const products = getFilteredProducts();
+
+            resultCount.textContent = `${products.length} ${products.length === 1 ? "product" : "producten"}`;
+
+            const hasFilters = state.search.trim() !== "" || state.category !== "all" || state.sort !== "featured";
+            clearFilters.classList.toggle("hidden", !hasFilters);
+
+            if (!products.length) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-20 text-center">
+                        <span class="material-symbols-outlined text-5xl text-neutral-200">search_off</span>
+                        <h3 class="font-display uppercase text-3xl mt-4">Niets gevonden</h3>
+                        <p class="text-sm text-neutral-400 mt-2">Probeer een andere zoekterm of wis je filters.</p>
+                        <button onclick="clearFilters()" class="mt-6 px-6 py-3 rounded-full bg-r4c-black text-white text-[10px] font-extrabold uppercase tracking-widest">
+                            Toon alles
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = products.map((product, index) => {
+                const id = getProductId(product);
+                const name = getProductName(product);
+                const image = getProductImage(product);
+                const description = getProductDescription(product);
+                const category = getProductCategory(product);
+
+                const categoryLabel =
+                    category.includes("sport") ? "Sportvoeding" :
+                    category.includes("access") ? "Accessoires" :
+                    category.includes("kled") || category.includes("kleding") ? "Kledij" :
+                    "";
+
+                return `
+                    <article class="product-card group" style="animation-delay:${Math.min(index * 35, 350)}ms">
+                        <div class="image-wrap relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-100">
+                            <img
+                                src="${escapeHtml(image)}"
+                                alt="${escapeHtml(name)}"
+                                loading="${index < 4 ? "eager" : "lazy"}"
+                                class="absolute inset-0 w-full h-full object-cover"
+                                onerror="this.src='${FALLBACK_IMG}'"
+                            >
+                            ${categoryLabel ? `
+                                <span class="absolute left-4 top-4 px-3 py-1.5 rounded-full bg-white/90 backdrop-blur text-[9px] font-extrabold uppercase tracking-widest">
+                                    ${categoryLabel}
+                                </span>
+                            ` : ""}
+                        </div>
+
+                        <div class="pt-5 px-1">
+                            <div class="flex items-start justify-between gap-4">
+                                <div class="min-w-0">
+                                    <h3 class="font-display uppercase text-2xl leading-none">${escapeHtml(name)}</h3>
+                                    ${description ? `<p class="mt-2 text-xs text-neutral-400 leading-5 line-clamp-2">${escapeHtml(description)}</p>` : ""}
+                                </div>
+                                <span class="shrink-0 font-extrabold text-base">${money(getProductPrice(product))}</span>
+                            </div>
+
+                            <a
+                                href="product.html?id=${encodeURIComponent(id)}"
+                                class="mt-5 w-full h-12 rounded-xl bg-r4c-black text-white hover:bg-r4c-red transition-colors flex items-center justify-center gap-2 text-[10px] font-extrabold uppercase tracking-[.15em]"
+                            >
+                                Bekijk product
+                                <span class="material-symbols-outlined text-[17px]">arrow_forward</span>
+                            </a>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        // ---------------------------
+        // Cart
+        // ---------------------------
+        function cartItemId(productId, size) {
+            return size ? `${productId}_${size}` : String(productId);
+        }
+
+        window.addToCart = function(productId, gekozenMaat = null) {
+            const product = window.liveProducten.find(p => getProductId(p) === String(productId));
+            if (!product) return;
+
+            const sizes = getProductSizes(product);
+
+            if (sizes.length && !gekozenMaat) {
+                showToast("Kies eerst een maat.", "error");
+                return;
+            }
+
+            const id = cartItemId(productId, gekozenMaat);
+            const existing = window.cart.find(item => item.cartItemId === id);
+
+            if (existing) {
+                existing.aantal += 1;
             } else {
                 window.cart.push({
-                    ...prod,
-                    cartItemId: cartItemId,
-                    gekozenMaat: gekozenMaat,
+                    ...product,
+                    cartItemId: id,
+                    gekozenMaat: gekozenMaat || null,
                     aantal: 1
                 });
             }
 
-            window.showToast("Succesvol aan winkelmandje toegevoegd");
-            updateCartBadge();
-            // Persist cart
             saveCart();
-            
-            // Open cart automatisch (optioneel, maar voelt premium)
-            if(!document.getElementById('cart-panel').classList.contains('cart-open')) {
-                toggleCart();
-            } else {
-                renderCart();
-            }
+            updateCartBadge(true);
+            renderCart();
+            showToast("Toegevoegd aan je winkelmandje.");
+            openCart();
         };
 
-        window.removeFromCart = function(cartItemId) {
-            window.cart = window.cart.filter(i => i.cartItemId !== cartItemId);
+        window.removeFromCart = function(id) {
+            window.cart = window.cart.filter(item => item.cartItemId !== id);
+            saveCart();
             updateCartBadge();
             renderCart();
+        };
+
+        window.updateQuantity = function(id, delta) {
+            const item = window.cart.find(i => i.cartItemId === id);
+            if (!item) return;
+
+            item.aantal += delta;
+
+            if (item.aantal <= 0) {
+                window.removeFromCart(id);
+                return;
+            }
+
             saveCart();
+            updateCartBadge();
+            renderCart();
         };
 
-        window.updateQuantity = function(cartItemId, delta) {
-            const item = window.cart.find(i => i.cartItemId === cartItemId);
-            if(item) {
-                item.aantal += delta;
-                if(item.aantal <= 0) {
-                    removeFromCart(cartItemId);
-                } else {
-                    updateCartBadge();
-                    renderCart();
-                    saveCart();
-                }
-            }
-        };
+        function updateCartBadge(bump = false) {
+            const badge = document.getElementById("cart-count");
+            const totalItems = window.cart.reduce((sum, item) => sum + (Number(item.aantal) || 0), 0);
 
-        function saveCart() {
-            try {
-                localStorage.setItem('r4c_cart', JSON.stringify(window.cart));
-            } catch (e) {
-                console.error('Kan winkelmandje niet opslaan', e);
-            }
-        }
+            badge.textContent = totalItems > 99 ? "99+" : totalItems;
 
-        function updateCartBadge() {
-            const badge = document.getElementById('cart-count');
-            const totalItems = window.cart.reduce((sum, item) => sum + item.aantal, 0);
-            
-            badge.innerText = totalItems;
-            if(totalItems > 0) {
-                badge.classList.remove('scale-0');
-                badge.classList.add('scale-100');
-            } else {
-                badge.classList.remove('scale-100');
-                badge.classList.add('scale-0');
+            if (bump) {
+                badge.classList.remove("bump");
+                void badge.offsetWidth;
+                badge.classList.add("bump");
             }
         }
 
         function renderCart() {
-            const container = document.getElementById('cart-items');
-            const checkoutBtn = document.getElementById('checkout-btn');
-            const totalEl = document.getElementById('cart-total');
-            
-            if (window.cart.length === 0) {
+            const container = document.getElementById("cart-items");
+            const totalElement = document.getElementById("cart-total");
+            const checkoutBtn = document.getElementById("checkout-btn");
+
+            if (!window.cart.length) {
                 container.innerHTML = `
-                    <div class="text-center text-gray-400 py-16 flex flex-col items-center gap-4">
-                        <span class="material-symbols-outlined text-6xl text-gray-200">shopping_bag</span>
-                        <p class="font-medium text-sm">Je winkelmandje is leeg.</p>
-                        <button onclick="toggleCart()" class="mt-4 px-6 py-2 bg-gray-100 text-brand-black text-xs font-bold uppercase tracking-widest rounded-full hover:bg-gray-200 transition-colors">
-                            Verder winkelen
+                    <div class="h-full min-h-[350px] flex flex-col items-center justify-center text-center">
+                        <div class="w-20 h-20 rounded-full bg-neutral-100 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-4xl text-neutral-300">shopping_bag</span>
+                        </div>
+                        <h3 class="font-display uppercase text-2xl mt-5">Je mandje is leeg</h3>
+                        <p class="text-xs text-neutral-400 mt-2 max-w-[250px] leading-5">
+                            Ontdek de collectie en voeg je favoriete Ride4Change items toe.
+                        </p>
+                        <button onclick="closeCart(); document.getElementById('collectie').scrollIntoView({behavior:'smooth'})"
+                                class="mt-6 px-6 py-3 rounded-full bg-r4c-black text-white text-[10px] font-extrabold uppercase tracking-widest">
+                            Verder shoppen
                         </button>
-                    </div>`;
-                totalEl.innerText = "€0.00";
+                    </div>
+                `;
+
+                totalElement.textContent = "€0,00";
                 checkoutBtn.disabled = true;
                 return;
             }
 
             checkoutBtn.disabled = false;
-            let html = "";
+
             let total = 0;
 
-            window.cart.forEach(item => {
-                const itemTotal = parseFloat(item.prijs) * item.aantal;
+            container.innerHTML = window.cart.map(item => {
+                const price = getProductPrice(item);
+                const quantity = Number(item.aantal) || 0;
+                const itemTotal = price * quantity;
                 total += itemTotal;
-                
-                const maatBadge = item.gekozenMaat ? `<span class="inline-block mt-1 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Maat: ${item.gekozenMaat}</span>` : "";
 
-                html += `
-                    <div class="flex gap-4 bg-white">
-                        <div class="w-24 h-32 bg-gray-100 rounded-lg overflow-hidden shrink-0">
-                            <img src="${item.foto || window.FALLBACK_IMG}" class="w-full h-full object-cover">
-                        </div>
-                        <div class="flex flex-col flex-grow py-1">
-                            <div class="flex justify-between items-start gap-2">
-                                <div>
-                                    <h4 class="font-display uppercase text-brand-black leading-tight text-sm">${item.naam}</h4>
-                                    ${maatBadge}
-                                </div>
-                                <button onclick="removeFromCart('${item.cartItemId}')" class="text-gray-300 hover:text-brand-red transition-colors shrink-0">
-                                    <span class="material-symbols-outlined text-[18px]">close</span>
+                return `
+                    <div class="flex gap-4 py-5 border-b border-neutral-100 first:pt-0">
+                        <img
+                            src="${escapeHtml(getProductImage(item))}"
+                            alt="${escapeHtml(getProductName(item))}"
+                            class="w-20 h-24 rounded-xl object-cover bg-neutral-100 shrink-0"
+                            onerror="this.src='${FALLBACK_IMG}'"
+                        >
+
+                        <div class="min-w-0 flex-1 flex flex-col">
+                            <div class="flex items-start justify-between gap-3">
+                                <h4 class="font-display uppercase text-lg leading-none">${escapeHtml(getProductName(item))}</h4>
+                                <button onclick="removeFromCart('${escapeHtml(item.cartItemId)}')"
+                                        class="text-neutral-300 hover:text-r4c-red transition-colors"
+                                        aria-label="Verwijder ${escapeHtml(getProductName(item))}">
+                                    <span class="material-symbols-outlined text-[18px]">delete</span>
                                 </button>
                             </div>
-                            
-                            <div class="mt-auto flex items-end justify-between">
-                                <!-- Quantity Selector -->
-                                <div class="flex items-center bg-gray-50 border border-gray-200 rounded-lg overflow-hidden">
-                                    <button onclick="updateQuantity('${item.cartItemId}', -1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-brand-black transition-colors"><span class="material-symbols-outlined text-[16px]">remove</span></button>
-                                    <span class="w-8 text-center text-xs font-bold text-brand-black">${item.aantal}</span>
-                                    <button onclick="updateQuantity('${item.cartItemId}', 1)" class="w-8 h-8 flex items-center justify-center text-gray-500 hover:bg-gray-200 hover:text-brand-black transition-colors"><span class="material-symbols-outlined text-[16px]">add</span></button>
+
+                            ${item.gekozenMaat ? `
+                                <span class="text-[9px] font-extrabold uppercase tracking-widest text-neutral-400 mt-2">
+                                    Maat: ${escapeHtml(item.gekozenMaat)}
+                                </span>
+                            ` : ""}
+
+                            <div class="mt-auto pt-4 flex items-center justify-between gap-3">
+                                <div class="flex items-center border border-neutral-200 rounded-lg overflow-hidden">
+                                    <button onclick="updateQuantity('${escapeHtml(item.cartItemId)}', -1)" class="w-8 h-8 flex items-center justify-center hover:bg-neutral-100">
+                                        <span class="material-symbols-outlined text-[15px]">remove</span>
+                                    </button>
+                                    <span class="w-8 text-center text-xs font-bold">${quantity}</span>
+                                    <button onclick="updateQuantity('${escapeHtml(item.cartItemId)}', 1)" class="w-8 h-8 flex items-center justify-center hover:bg-neutral-100">
+                                        <span class="material-symbols-outlined text-[15px]">add</span>
+                                    </button>
                                 </div>
-                                
-                                <div class="font-display text-xl text-brand-black">€${itemTotal.toFixed(2)}</div>
+                                <span class="font-extrabold text-sm">${money(itemTotal)}</span>
                             </div>
                         </div>
                     </div>
                 `;
-            });
+            }).join("");
 
-            container.innerHTML = html;
-            totalEl.innerText = `€${total.toFixed(2)}`;
+            totalElement.textContent = money(total);
         }
 
-        // --- CHECKOUT LOGICA ---
+        window.openCart = function() {
+            document.getElementById("cart-overlay").classList.add("open");
+            document.getElementById("cart-panel").classList.add("open");
+            document.body.classList.add("no-scroll");
+            renderCart();
+        };
+
+        window.closeCart = function() {
+            document.getElementById("cart-overlay").classList.remove("open");
+            document.getElementById("cart-panel").classList.remove("open");
+            document.body.classList.remove("no-scroll");
+        };
+
         window.handleCheckout = function() {
-            if (window.cart.length === 0) {
-                window.showToast("Je winkelmandje is leeg!", "error");
+            if (!window.cart.length) {
+                showToast("Je winkelmandje is leeg.", "error");
                 return;
             }
 
-            // Sla winkelmandje op in localStorage en ga naar checkout
-            localStorage.setItem('r4c_cart', JSON.stringify(window.cart));
-            window.location.href = './checkout.html';
+            saveCart();
+            window.location.href = "./checkout.html";
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            // Restore cart if returning from login
-            const savedCart = localStorage.getItem('r4c_temp_cart');
-            if (savedCart) {
-                window.cart = JSON.parse(savedCart);
-                updateCartBadge();
-            }
-            // Wire product search
-            const searchInput = document.getElementById('product-search');
-            if (searchInput) {
-                window.productFilter = '';
-                searchInput.addEventListener('input', (e) => {
-                    window.productFilter = e.target.value || '';
-                    renderProducts();
-                });
-            }
-            if(typeof GOOGLE_SCRIPT_URL !== 'undefined') {
-                fetchProducts();
-            } else {
-                console.error("GOOGLE_SCRIPT_URL is niet gedefinieerd. Ligt config.js goed?");
-            }
+        // ---------------------------
+        // Filters / search
+        // ---------------------------
+        function setActiveCategory(category) {
+            state.category = category;
+
+            document.querySelectorAll(".filter-btn").forEach(button => {
+                const active = button.dataset.category === category;
+                button.classList.toggle("active", active);
+                button.classList.toggle("text-neutral-500", !active);
+            });
+
+            renderProducts();
+        }
+
+        window.clearFilters = function() {
+            state.search = "";
+            state.category = "all";
+            state.sort = "featured";
+
+            document.getElementById("product-search").value = "";
+            document.getElementById("sort-products").value = "featured";
+
+            setActiveCategory("all");
+        };
+
+        document.querySelectorAll(".filter-btn").forEach(button => {
+            button.addEventListener("click", () => setActiveCategory(button.dataset.category));
         });
 
-        window.openProductModal = function(productId) {
-            const prod = window.liveProducten.find(p => p.id === productId);
-            if(!prod) return;
+        document.getElementById("product-search").addEventListener("input", (event) => {
+            state.search = event.target.value;
+            renderProducts();
+        });
 
-            document.getElementById('modal-img').src = prod.foto || window.FALLBACK_IMG;
-            document.getElementById('modal-title').innerText = prod.naam;
-            document.getElementById('modal-price').innerText = "€" + parseFloat(prod.prijs).toFixed(2);
-            document.getElementById('modal-desc').innerText = prod.beschrijving || 'Geen beschrijving beschikbaar.';
-            
-            const maatContainer = document.getElementById('modal-maat-select-container');
-            maatContainer.innerHTML = '';
-            
-            if (prod.maten && prod.maten.trim() !== "") {
-                const matenArray = prod.maten.split(',');
-                let selectHtml = `<select id="modal-maat" class="w-full p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm font-bold outline-none focus:border-brand-black">
-                                    <option value="">Kies een maat...</option>`;
-                matenArray.forEach(m => selectHtml += `<option value="${m.trim()}">${m.trim()}</option>`);
-                selectHtml += `</select>`;
-                maatContainer.innerHTML = selectHtml;
-                document.getElementById('modal-maat-wrapper').classList.remove('hidden');
-            } else {
-                document.getElementById('modal-maat-wrapper').classList.add('hidden');
-            }
+        document.getElementById("sort-products").addEventListener("change", (event) => {
+            state.sort = event.target.value;
+            renderProducts();
+        });
 
-            document.getElementById('modal-add-btn').onclick = function() {
-                // Hier roepen we de addToCart functie aan met de gekozen maat uit de modal
-                // We moeten de id tijdelijk naar de select in de modal wijzen
-                const maatVal = document.getElementById('modal-maat') ? document.getElementById('modal-maat').value : null;
-                
-                // We voegen de maat toe aan de button-click logica
-                window.addToCart(prod.id, maatVal); 
-                closeProductModal();
-            };
+        document.getElementById("clear-filters").addEventListener("click", window.clearFilters);
 
-            document.getElementById('product-modal').classList.remove('hidden');
-            document.getElementById('product-modal').classList.add('flex');
-        };
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeCart();
+        });
 
-        window.closeProductModal = function() {
-            document.getElementById('product-modal').classList.add('hidden');
-        };
-
-        // Pas je addToCart functie aan om maat als parameter te accepteren
-        window.addToCart = function(productId, gekozenMaat = null) {
-            const prod = window.liveProducten.find(p => p.id === productId);
-            if(!prod) return;
-
-            if (prod.maten && !gekozenMaat) {
-                window.showToast("Kies eerst een maat!", "error");
-                return;
-            }
-
-            const cartItemId = gekozenMaat ? `${productId}_${gekozenMaat}` : productId;
-            const existingItem = window.cart.find(i => i.cartItemId === cartItemId);
-
-            if (existingItem) {
-                existingItem.aantal++;
-            } else {
-                window.cart.push({ ...prod, cartItemId: cartItemId, gekozenMaat: gekozenMaat, aantal: 1 });
-            }
-
-            window.showToast("Toegevoegd aan je mandje!");
-            updateCartBadge();
-            if(!document.getElementById('cart-panel').classList.contains('cart-open')) toggleCart();
-        };
+        // ---------------------------
+        // Start
+        // ---------------------------
+        updateCartBadge();
+        renderCart();
+        fetchProducts();
     </script>
 </body>
 </html>
